@@ -26,9 +26,11 @@ import {
   Clock,
   Star,
   Upload,
+  Mail,
   Video,
 } from "lucide-react";
 import EventShareModal from "../../../component/Events/EvenetShareModal";
+import MessageParticipantsModal from "../../../component/Events/MessageParticipantsModal";
 import TicketPromptModal from "../../../component/Events/TicketPromptModal";
 import Countdown from "react-countdown";
 import FundWalletModal from "../../../features/wallet/components/FundWalletModal";
@@ -235,6 +237,8 @@ export default function ViewEvent() {
   const [isFollowing, setIsFollowing] = useState(false);
   const [followLoading, setFollowLoading] = useState(false);
   const [reportOpen, setReportOpen] = useState(false);
+  /* Organiser announcement to everyone holding a ticket (email + push). */
+  const [messageParticipantsOpen, setMessageParticipantsOpen] = useState(false);
   const [startingStream, setStartingStream] = useState(false);
 
   useEffect(() => {
@@ -977,6 +981,26 @@ export default function ViewEvent() {
             </button>
           </div>
         )}
+
+        {isOwnerEvent && (
+          <div className="tw:mt-3 tw:border-t tw:border-hairline tw:pt-3">
+            <div className="tw:text-[13px] tw:font-bold tw:text-body">
+              Message participants
+            </div>
+            <div className="tw:mt-1 tw:text-[12px] tw:text-muted">
+              Email or push everyone who holds a ticket for this event. Add a
+              link and a tap takes them straight there.
+            </div>
+            <button
+              type="button"
+              onClick={() => setMessageParticipantsOpen(true)}
+              className="tw:mt-3 tw:flex tw:h-11 tw:w-full tw:cursor-pointer tw:items-center tw:justify-center tw:gap-2 tw:rounded-lg! tw:border tw:border-accent tw:bg-paper-raised tw:text-[13px] tw:font-bold tw:text-accent-deep tw:hover:bg-accent-soft"
+            >
+              <Mail className="tw:h-4 tw:w-4" />
+              <span>Write to participants</span>
+            </button>
+          </div>
+        )}
       </div>
     </div>
   ) : null;
@@ -1233,6 +1257,14 @@ export default function ViewEvent() {
           onWatchVod: () => navigate(`/event/vod/${event.id}`),
           onReport: () => setReportOpen(true),
         }}
+      />
+
+      <MessageParticipantsModal
+        open={messageParticipantsOpen}
+        onClose={() => setMessageParticipantsOpen(false)}
+        eventId={event?.id}
+        eventTitle={event?.title}
+        token={token}
       />
 
       <ReportModal
