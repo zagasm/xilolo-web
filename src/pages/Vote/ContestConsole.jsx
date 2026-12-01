@@ -30,6 +30,7 @@ import { useAuth } from "../auth/AuthContext";
 import { HOME_CONTAINER } from "../Home/index.jsx";
 import { money, timeLeft } from "./components/ContestCard";
 import DeleteContestSheet from "./components/DeleteContestSheet";
+import MessageParticipantsModal from "../../component/Events/MessageParticipantsModal";
 import { friendlyError } from "../../lib/errors";
 
 /**
@@ -139,6 +140,8 @@ export default function ContestConsole() {
   }, [load]);
 
   const contest = dashboard?.contest;
+  /* Organiser announcement to everyone who entered (email + push). */
+  const [messageContestantsOpen, setMessageContestantsOpen] = useState(false);
   const votes = dashboard?.votes;
   const entries = dashboard?.entries;
 
@@ -396,6 +399,9 @@ export default function ContestConsole() {
           </div>
 
           <div className="tw:flex tw:shrink-0 tw:flex-wrap tw:items-center tw:gap-2">
+            <Button size="sm" onClick={() => setMessageContestantsOpen(true)}>
+              Message contestants
+            </Button>
             {contest.status === "draft" ? (
               <Button
                 size="sm"
@@ -985,6 +991,15 @@ export default function ContestConsole() {
           </Button>
         </form>
       </Modal>
+
+      <MessageParticipantsModal
+        open={messageContestantsOpen}
+        onClose={() => setMessageContestantsOpen(false)}
+        audiencePath={`/api/v1/contests/${id}`}
+        title={contest.title}
+        audienceNoun="contestants"
+        token={token}
+      />
     </div>
   );
 }

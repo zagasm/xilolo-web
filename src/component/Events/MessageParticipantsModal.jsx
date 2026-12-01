@@ -7,17 +7,21 @@ const MAX_SUBJECT = 120;
 const MAX_MESSAGE = 2000;
 
 /**
- * Organiser -> participants announcement.
+ * Organiser -> audience announcement (email + push).
  *
- * Shows the real audience size before the organiser commits, because "send to
- * all participants" is an irreversible action once the queue drains. The send is
- * queued server-side, so this closes as soon as the API accepts it.
+ * Shared by events (ticket holders) and contests (entrants): the caller passes
+ * the audience path, e.g. `/api/v1/events/<id>` or `/api/v1/contests/<id>`.
+ *
+ * The real audience size is shown before sending, because a fan-out is
+ * irreversible once the queue drains. The send is queued server-side, so this
+ * closes as soon as the API accepts it.
  */
 export default function MessageParticipantsModal({
   open,
   onClose,
-  eventId,
-  eventTitle,
+  audiencePath,
+  title,
+  audienceNoun = "participants",
   token,
 }) {
   const [recipients, setRecipients] = useState(null);
@@ -30,11 +34,11 @@ export default function MessageParticipantsModal({
   const [error, setError] = useState("");
 
   useEffect(() => {
-    if (!open || !eventId || !token) return undefined;
+    if (!open || !audiencePath || !token) return undefined;
     let alive = true;
     setRecipients(null);
     api
-      .get(`/api/v1/events/${eventId}/broadcast/recipients`, authHeaders(token))
+      .get(`${audiencePath}/broadcast/recipients`, authHeaders(token))
       .then((res) => {
         if (alive) setRecipients(res?.data?.recipients ?? 0);
       })
@@ -44,7 +48,7 @@ export default function MessageParticipantsModal({
     return () => {
       alive = false;
     };
-  }, [open, eventId, token]);
+  }, [open, audiencePath, token]);
 
   useEffect(() => {
     if (!open) {
@@ -71,7 +75,7 @@ export default function MessageParticipantsModal({
     setSending(true);
     try {
       const res = await api.post(
-        `/api/v1/events/${eventId}/broadcast`,
+        `${audiencePath}/broadcast`,
         {
           subject: subject.trim(),
           message: message.trim(),
@@ -80,7 +84,7 @@ export default function MessageParticipantsModal({
         },
         authHeaders(token)
       );
-      showSuccess(res?.data?.message || "Sending to your participants now.");
+      showSuccess(res?.data?.message || "Sending now.");
       onClose?.();
     } catch (e) {
       const msg = e?.response?.data?.message || "Could not send. Try again.";
@@ -91,10 +95,10 @@ export default function MessageParticipantsModal({
     }
   };
 
-  const audienceLabel =
+  const countLabel =
     recipients === null
-      ? "Checking who is attending…"
-      : `${recipients} ${recipients === 1 ? "participant" : "participants"}`;
+      ? `Checking ${audienceNoun}…`
+      : `${recipients} ${recipients === 1 ? audienceNoun.replace(/s$/, "") : audienceNoun}`;
 
   return (
     <div className="tw:fixed tw:inset-0 tw:z-[1000] tw:flex tw:items-end tw:justify-center tw:bg-black/55 tw:sm:items-center tw:sm:p-4">
@@ -102,10 +106,10 @@ export default function MessageParticipantsModal({
         <div className="tw:flex tw:items-start tw:justify-between tw:gap-3">
           <div>
             <div className="tw:text-[15px] tw:font-black tw:text-body">
-              Message participants
+              Message {audienceNoun}
             </div>
             <div className="tw:mt-0.5 tw:text-[12px] tw:font-semibold tw:text-muted">
-              {eventTitle || "This event"}
+              {title || ""}
             </div>
           </div>
           <button
@@ -121,7 +125,7 @@ export default function MessageParticipantsModal({
         <div className="tw:mt-3 tw:flex tw:items-center tw:gap-2 tw:rounded-lg tw:bg-accent-soft tw:px-3 tw:py-2">
           <Users className="tw:h-4 tw:w-4 tw:text-accent-deep" />
           <span className="tw:text-[12px] tw:font-bold tw:text-accent-deep">
-            {audienceLabel}
+            {countLabel}
           </span>
         </div>
 
@@ -157,7 +161,7 @@ export default function MessageParticipantsModal({
           <input
             value={link}
             onChange={(e) => setLink(e.target.value)}
-            placeholder="https://xilolo.com/event/..."
+            placeholder="https://xilolo.com/..."
             className="tw:h-11 tw:w-full tw:bg-transparent tw:text-[13px] tw:font-semibold tw:text-body tw:outline-none"
           />
         </div>
@@ -209,11 +213,7 @@ export default function MessageParticipantsModal({
             onClick={submit}
             className="tw:h-11 tw:flex-[1.4] tw:rounded-lg! tw:bg-accent tw:text-[13px] tw:font-bold tw:text-white tw:disabled:opacity-50"
           >
-            {sending
-              ? "Sending…"
-              : recipients !== null
-              ? `Send to ${recipients}`
-              : "Send"}
+            {sending ? "Sending…" : recipients !== null ? `Send to ${recipients}` : "Send"}
           </button>
         </div>
       </div>
