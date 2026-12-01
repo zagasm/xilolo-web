@@ -981,26 +981,6 @@ export default function ViewEvent() {
             </button>
           </div>
         )}
-
-        {isOwnerEvent && (
-          <div className="tw:mt-3 tw:border-t tw:border-hairline tw:pt-3">
-            <div className="tw:text-[13px] tw:font-bold tw:text-body">
-              Message participants
-            </div>
-            <div className="tw:mt-1 tw:text-[12px] tw:text-muted">
-              Email or push everyone who holds a ticket for this event. Add a
-              link and a tap takes them straight there.
-            </div>
-            <button
-              type="button"
-              onClick={() => setMessageParticipantsOpen(true)}
-              className="tw:mt-3 tw:flex tw:h-11 tw:w-full tw:cursor-pointer tw:items-center tw:justify-center tw:gap-2 tw:rounded-lg! tw:border tw:border-accent tw:bg-paper-raised tw:text-[13px] tw:font-bold tw:text-accent-deep tw:hover:bg-accent-soft"
-            >
-              <Mail className="tw:h-4 tw:w-4" />
-              <span>Write to participants</span>
-            </button>
-          </div>
-        )}
       </div>
     </div>
   ) : null;
@@ -1259,11 +1239,35 @@ export default function ViewEvent() {
         }}
       />
 
+      {/* Owner-only, always visible: not tied to replays or being live. */}
+      {isOwnerEvent && (
+        <div className="tw:mx-auto tw:w-full tw:max-w-3xl tw:px-4 tw:pb-6">
+          <div className="tw:rounded-xl tw:border tw:border-hairline tw:bg-paper tw:p-4">
+            <div className="tw:text-[13px] tw:font-bold tw:text-body">
+              Message participants
+            </div>
+            <div className="tw:mt-1 tw:text-[12px] tw:text-muted">
+              Email or push everyone who holds a ticket for this event. Add a
+              link and a tap takes them straight there.
+            </div>
+            <button
+              type="button"
+              onClick={() => setMessageParticipantsOpen(true)}
+              className="tw:mt-3 tw:flex tw:h-11 tw:w-full tw:cursor-pointer tw:items-center tw:justify-center tw:gap-2 tw:rounded-lg! tw:border tw:border-accent tw:bg-paper-raised tw:text-[13px] tw:font-bold tw:text-accent-deep tw:hover:bg-accent-soft"
+            >
+              <Mail className="tw:h-4 tw:w-4" />
+              <span>Write to participants</span>
+            </button>
+          </div>
+        </div>
+      )}
+
       <MessageParticipantsModal
         open={messageParticipantsOpen}
         onClose={() => setMessageParticipantsOpen(false)}
-        eventId={event?.id}
-        eventTitle={event?.title}
+        audiencePath={event?.id ? `/api/v1/events/${event.id}` : ""}
+        title={event?.title}
+        audienceNoun="participants"
         token={token}
       />
 
